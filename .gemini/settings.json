@@ -1,0 +1,7 @@
+{
+  "toolPermissions": {
+    "alwaysAllow": ["write_file", "replace", "create_file", "mkdir", "touch", "ls", "cd"],
+    "alwaysDeny": [],
+    "alwaysAsk": []
+  }
+}

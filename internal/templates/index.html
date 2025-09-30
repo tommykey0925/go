@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Go + htmx Tutorial</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 600px;
+        }
+        .description {
+            background-color: #e9ecef;
+            padding: 1rem;
+            border-radius: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="mb-4 text-center">Go + htmx + GORM Tutorial</h1>
+        <p class="text-center text-muted">Goの文法、ファイルI/O、非同期処理、DB操作を学ぶチュートリアル</p>
+
+        <div class="description mb-4">
+            <h5>使い方</h5>
+            <ol>
+                <li>下のテキストボックスにメッセージを入力してください。</li>
+                <li>入力後、Enterキーを押すと、メッセージがサーバーに送信されます。</li>
+                <li>サーバーは受け取ったメッセージをPostgreSQLデータベースと`data.log`ファイルに保存します。</li>
+                <li>保存されたデータは下の"Received Data"領域にリアルタイムで表示されます。（2秒ごとに自動更新もされます）</li>
+            </ol>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Send a Message</h5>
+                <!-- 
+                    htmxを使ったフォーム
+                    hx-post="/submit": Enterキーで/submitにPOSTリクエストを送信
+                    hx-trigger="keyup[keyCode==13]": Enterキーが押されたらトリガー
+                    hx-on::after-request="this.reset()": リクエストが成功した後にフォームをリセット
+                    hx-swap="none": サーバーからのレスポンスでこのフォームを書き換えないように指定
+                -->
+                <form id="message-form" 
+                      hx-post="/submit" 
+                      hx-trigger="keyup[keyCode==13]" 
+                      hx-on::after-request="this.reset()"
+                      hx-swap="none">
+                     <input type="text" name="message" class="form-control" placeholder="Type something and press Enter" autofocus>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h5 class="mb-3">Received Data (from Database)</h5>
+            <!--
+                データ表示領域
+                hx-get="/data": /dataにGETリクエストを送信
+                hx-trigger="load, every 2s, newData from:body": トリガーを指定
+                    - load: ページ読み込み時に一度だけ実行
+                    - every 2s: 2秒ごとに実行
+                    - newData from:body: bodyで"newData"イベントがトリガーされた時に実行 (handleSubmitからトリガーされる)
+                hx-swap="innerHTML": 受け取ったHTMLでこの要素の内部を置き換える
+            -->
+            <div id="data-container" 
+                 hx-get="/data" 
+                 hx-trigger="load, every 2s, newData from:body" 
+                 hx-swap="innerHTML">
+                <div class="alert alert-secondary">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- htmx -->
+    <script src="https://unpkg.com/htmx.org@1.9.2"></script>
+</body>
+</html>
